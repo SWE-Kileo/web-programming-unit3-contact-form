@@ -1,0 +1,25 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.swp
+*~
+
+# Dependencies and build output (for future changes)
+node_modules/
+dist/
+build/
+
+# Logs and environment files
+*.log
+.env
+.env.*
+
+# Word reports and their temporary lock files
+# (the written report is submitted to the course, not kept in this repo)
+*.docx
+~$*
