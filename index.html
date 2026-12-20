@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Viewport tag keeps the form readable on phones as well as desktops. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us</title>
+
+  <style>
+    /* Page and card: a light panel that matches the design shown in the brief. */
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 16px;
+      color: #1a1a1a;
+    }
+    .contact-card {
+      max-width: 520px;
+      padding: 6px 16px 18px;
+      background: #f7f7f7;
+      border: 1px solid #e3e3e3;
+    }
+    h1 { font-size: 22px; margin: 14px 0 6px; }
+
+    /* Labels sit above their fields so the form reads top to bottom. */
+    label, .group-label {
+      display: block;
+      font-size: 14px;
+      margin: 14px 0 8px;
+    }
+
+    /* One rule styles every single-line field and the message box. */
+    .text-field {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 5px 8px;
+      font: inherit;
+      font-size: 14px;
+      background: #ffffff;
+      border: 1px solid #8a8a8a;
+      border-radius: 3px;
+    }
+    textarea.text-field { resize: vertical; }
+
+    /* Radio buttons: group box is invisible, options sit on one line. */
+    fieldset { border: 0; margin: 16px 0 0; padding: 0; }
+    legend.group-label { padding: 0; }
+    .radio-options label {
+      display: inline-block;
+      margin: 0 8px 0 0;
+    }
+
+    /* Buttons keep a plain, compact look like the figure. */
+    .button-row { display: flex; gap: 8px; margin-top: 18px; }
+    button {
+      font: inherit;
+      font-size: 13px;
+      padding: 2px 8px;
+      background: #efefef;
+      border: 1px solid #767676;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    /* Error feedback: red text under the field plus a red border on the field. */
+    .error-message { color: #b00020; font-size: 13px; margin: 4px 0 0; }
+    .error-message:empty { display: none; }
+    .input-invalid { border-color: #b00020; background: #fff5f5; }
+    fieldset.input-invalid { background: transparent; }
+
+    /* Preview panel is hidden until the GET request supplies data. */
+    [hidden] { display: none !important; }
+    .preview {
+      margin-top: 22px;
+      padding: 4px 14px 14px;
+      background: #ffffff;
+      border: 1px solid #cfcfcf;
+    }
+    .preview h2 { font-size: 17px; }
+    .preview-note { font-size: 13px; color: #444444; }
+    .preview dt { font-weight: bold; font-size: 14px; margin-top: 10px; }
+    .preview dd {
+      margin: 2px 0 0;
+      font-size: 14px;
+      white-space: pre-wrap;       /* keeps line breaks typed in the message */
+      overflow-wrap: anywhere;     /* stops long words breaking the layout */
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contact-card">
+    <h1>Contact Us</h1>
+
+    <!--
+      The form submits with POST because contact details should not appear in
+      the URL. "novalidate" turns off the browser's pop-up bubbles so the page
+      can show its own messages; the rules still come from the attributes
+      (required, type, pattern) on each field.
+      Replace the action with the company's real server address. The address
+      below is a public test service that simply echoes what it receives, so
+      only enter dummy data while testing.
+    -->
+    <form id="contactForm" action="https://httpbin.org/post" method="post"
+          novalidate>
+
+      <label for="fullName">Name:</label>
+      <input type="text" id="fullName" name="fullName" class="text-field"
+             autocomplete="name" required aria-describedby="fullNameError">
+      <p class="error-message" id="fullNameError" aria-live="polite"></p>
+
+      <!--
+        type="email" gives a basic check; the pattern is stricter and also
+        requires a dot in the domain (so "kileo@example" is rejected).
+      -->
+      <label for="emailAddress">Email:</label>
+      <input type="email" id="emailAddress" name="emailAddress"
+             class="text-field" autocomplete="email" required
+             pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+             aria-describedby="emailAddressError">
+      <p class="error-message" id="emailAddressError" aria-live="polite"></p>
+
+      <!-- The pattern accepts exactly 10 digits and nothing else. -->
+      <label for="phoneNumber">Phone Number:</label>
+      <input type="tel" id="phoneNumber" name="phoneNumber"
+             class="text-field" inputmode="numeric" autocomplete="tel"
+             required pattern="[0-9]{10}" title="Enter exactly 10 digits"
+             aria-describedby="phoneNumberError">
+      <p class="error-message" id="phoneNumberError" aria-live="polite"></p>
+
+      <label for="message">Message:</label>
+      <textarea id="message" name="message" class="text-field" rows="3"
+                required aria-describedby="messageError"></textarea>
+      <p class="error-message" id="messageError" aria-live="polite"></p>
+
+      <!--
+        All three radios share the name "contactMethod", so only one can be
+        chosen. "required" on one radio makes the whole group required.
+      -->
+      <fieldset id="contactMethodGroup">
+        <legend class="group-label">Preferred Contact Method:</legend>
+        <div class="radio-options">
+          <label><input type="radio" name="contactMethod" value="Email"
+                        required> Email</label>
+          <label><input type="radio" name="contactMethod" value="Phone">
+                 Phone</label>
+          <label><input type="radio" name="contactMethod" value="Both">
+                 Both</label>
+        </div>
+      </fieldset>
+      <p class="error-message" id="contactMethodError" aria-live="polite"></p>
+
+      <!--
+        The first option has an empty value, so leaving the placeholder
+        selected counts as "nothing chosen" for the required check.
+      -->
+      <label for="inquiryType">Inquiry Type:</label>
+      <select id="inquiryType" name="inquiryType" class="text-field" required
+              aria-describedby="inquiryTypeError">
+        <option value="">Select an option</option>
+        <option value="General Inquiry">General Inquiry</option>
+        <option value="Support Request">Support Request</option>
+        <option value="Feedback">Feedback</option>
+      </select>
+      <p class="error-message" id="inquiryTypeError" aria-live="polite"></p>
+
+      <!--
+        Submit is first so pressing Enter sends the form (POST). Preview
+        overrides the method with formmethod="get" and an empty formaction,
+        which reloads this same page with the entered data in the URL.
+      -->
+      <div class="button-row">
+        <button type="submit" id="submitButton">Submit</button>
+        <button type="submit" id="previewButton" formmethod="get"
+                formaction="">Preview</button>
+      </div>
+    </form>
+
+    <!-- Filled in by showPreviewFromQueryString() after a Preview request. -->
+    <section id="preview" class="preview" aria-labelledby="previewHeading"
+             hidden>
+      <h2 id="previewHeading">Preview of your message</h2>
+      <p class="preview-note">Nothing has been sent yet. Check the details,
+        change the form above if needed, then press Submit.</p>
+      <dl>
+        <dt>Name</dt><dd id="previewName"></dd>
+        <dt>Email</dt><dd id="previewEmail"></dd>
+        <dt>Phone Number</dt><dd id="previewPhone"></dd>
+        <dt>Message</dt><dd id="previewMessage"></dd>
+        <dt>Preferred Contact Method</dt><dd id="previewContactMethod"></dd>
+        <dt>Inquiry Type</dt><dd id="previewInquiryType"></dd>
+      </dl>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const contactForm = document.getElementById("contactForm");
+      const previewSection = document.getElementById("preview");
+      const inquiryTypeSelect = document.getElementById("inquiryType");
+      const contactMethodOptions = contactForm.elements["contactMethod"];
+
+      // The four text fields follow the same two checks (empty, wrong format),
+      // so their ids and messages are kept in one table instead of repeated code.
+      const textFieldRules = [
+        { inputId: "fullName", errorId: "fullNameError",
+          missingMessage: "Please enter your name." },
+        { inputId: "emailAddress", errorId: "emailAddressError",
+          missingMessage: "Please enter your email address.",
+          invalidMessage:
+            "Please enter a valid email address, such as name@example.com." },
+        { inputId: "phoneNumber", errorId: "phoneNumberError",
+          missingMessage: "Please enter your phone number.",
+          invalidMessage:
+            "The phone number must contain exactly 10 digits (numbers only)." },
+        { inputId: "message", errorId: "messageError",
+          missingMessage: "Please enter a message." }
+      ];
+
+      // ---- Showing and clearing error messages -------------------------
+
+      // Shows the message under the field and flags the field for styling and
+      // for screen readers.
+      function showError(controlElement, errorElement, message) {
+        errorElement.textContent = message;
+        controlElement.classList.add("input-invalid");
+        controlElement.setAttribute("aria-invalid", "true");
+      }
+
+      function clearError(controlElement, errorElement) {
+        errorElement.textContent = "";
+        controlElement.classList.remove("input-invalid");
+        controlElement.removeAttribute("aria-invalid");
+      }
+
+      // ---- Validation: the HTML attributes define the rules, this code only
+      // ---- reads the result and chooses which message to display.
+
+      function validateTextField(rule) {
+        const inputElement = document.getElementById(rule.inputId);
+        const errorElement = document.getElementById(rule.errorId);
+
+        // "required" alone accepts spaces, so emptiness is judged after trimming.
+        if (inputElement.value.trim() === "") {
+          showError(inputElement, errorElement, rule.missingMessage);
+          return false;
+        }
+
+        // typeMismatch comes from type="email"; patternMismatch comes from the
+        // pattern attribute (email domain, 10-digit phone).
+        const hasWrongFormat = inputElement.validity.typeMismatch ||
+                               inputElement.validity.patternMismatch;
+        if (hasWrongFormat) {
+          showError(inputElement, errorElement, rule.invalidMessage);
+          return false;
+        }
+
+        clearError(inputElement, errorElement);
+        return true;
+      }
+
+      function validateContactMethod() {
+        const groupElement = document.getElementById("contactMethodGroup");
+        const errorElement = document.getElementById("contactMethodError");
+
+        // The radio group's value is an empty string until one is chosen.
+        if (contactMethodOptions.value === "") {
+          showError(groupElement, errorElement,
+                    "Please choose a preferred contact method.");
+          return false;
+        }
+        clearError(groupElement, errorElement);
+        return true;
+      }
+
+      function validateInquiryType() {
+        const errorElement = document.getElementById("inquiryTypeError");
+
+        if (inquiryTypeSelect.value === "") {
+          showError(inquiryTypeSelect, errorElement,
+                    "Please select an inquiry type.");
+          return false;
+        }
+        clearError(inquiryTypeSelect, errorElement);
+        return true;
+      }
+
+      // Runs every check (no early exit) so the visitor sees all problems at
+      // once, then moves the cursor to the first field that needs attention.
+      function validateContactForm() {
+        const results = textFieldRules.map(validateTextField);
+        results.push(validateContactMethod(), validateInquiryType());
+
+        const firstInvalidControl = contactForm.querySelector(".input-invalid");
+        if (firstInvalidControl) {
+          const focusTarget = firstInvalidControl.matches("fieldset")
+            ? firstInvalidControl.querySelector("input")
+            : firstInvalidControl;
+          focusTarget.focus();
+        }
+        return results.every(Boolean);
+      }
+
+      // Removes accidental leading/trailing spaces before the data is sent.
+      function trimTextFields() {
+        textFieldRules.forEach(function (rule) {
+          const inputElement = document.getElementById(rule.inputId);
+          inputElement.value = inputElement.value.trim();
+        });
+      }
+
+      // ---- Preview (GET) -------------------------------------------------
+
+      // After the Preview button reloads the page with ?fullName=... in the
+      // URL, this reads those values, puts them back into the form so nothing
+      // has to be retyped, and shows them in the preview panel.
+      function showPreviewFromQueryString() {
+        const enteredValues = new URLSearchParams(window.location.search);
+        if (!enteredValues.has("fullName")) {
+          return; // normal page load, not a preview request
+        }
+
+        textFieldRules.forEach(function (rule) {
+          document.getElementById(rule.inputId).value =
+            enteredValues.get(rule.inputId) || "";
+        });
+        contactMethodOptions.value = enteredValues.get("contactMethod") || "";
+        inquiryTypeSelect.value = enteredValues.get("inquiryType") || "";
+
+        // Each preview element is matched to the form field it displays.
+        const previewFieldMap = {
+          previewName: "fullName",
+          previewEmail: "emailAddress",
+          previewPhone: "phoneNumber",
+          previewMessage: "message",
+          previewContactMethod: "contactMethod",
+          previewInquiryType: "inquiryType"
+        };
+        Object.keys(previewFieldMap).forEach(function (previewElementId) {
+          // textContent (not innerHTML) so typed text can never run as code.
+          document.getElementById(previewElementId).textContent =
+            enteredValues.get(previewFieldMap[previewElementId]) ||
+            "(not provided)";
+        });
+
+        previewSection.hidden = false;
+        previewSection.scrollIntoView();
+      }
+
+      // ---- Wiring ---------------------------------------------------------
+
+      // Both buttons submit the form, so one check protects Submit (POST) and
+      // Preview (GET). Invalid data is stopped here and never leaves the page.
+      contactForm.addEventListener("submit", function (event) {
+        if (!validateContactForm()) {
+          event.preventDefault();
+          return;
+        }
+        trimTextFields();
+      });
+
+      // Feedback while typing: check when leaving a field, and clear a shown
+      // error as soon as the visitor fixes it.
+      textFieldRules.forEach(function (rule) {
+        const inputElement = document.getElementById(rule.inputId);
+        inputElement.addEventListener("blur", function () {
+          validateTextField(rule);
+        });
+        inputElement.addEventListener("input", function () {
+          if (inputElement.classList.contains("input-invalid")) {
+            validateTextField(rule);
+          }
+        });
+      });
+      Array.prototype.forEach.call(contactMethodOptions, function (radio) {
+        radio.addEventListener("change", validateContactMethod);
+      });
+      inquiryTypeSelect.addEventListener("change", validateInquiryType);
+
+      showPreviewFromQueryString();
+    })();
+  </script>
+</body>
+</html>
