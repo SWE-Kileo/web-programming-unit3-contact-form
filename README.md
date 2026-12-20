@@ -4,7 +4,7 @@ Week 3 assignment for **CS 2205: Web Programming** at the University of the Peop
 
 A contact form for a company website. It collects a visitor's name, email, phone number, and message, plus a preferred contact method and an inquiry type. Input is checked in the browser before anything is sent.
 
-**Live demo:** https://swe-kileo.github.io/web-programming-unit3-contact-form/ *(after enabling GitHub Pages, see below)*
+**Live demo:** https://swe-kileo.github.io/web-programming-unit3-contact-form/ *
 
 ## Features
 
